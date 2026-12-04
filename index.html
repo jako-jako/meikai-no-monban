@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冥界の門番 体験版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで少し不気味、でもとぼけた夜の門番の仕事場
+   IDEA: 冥界の門の詰所。机の上に菓子の札と帳面が置かれている
+   PICTURE: 三つ首の番犬。首が菓子の欄を一つずつ確かめる
+   COLOUR and TYPE: 夜の墨色、蜂蜜色、熾火の朱。見出しは明朝、本文はゴシック
+   LAYOUT: 上に番犬、下に菓子の札と判断。狭い画面では縦一列、判断ボタンは下に貼りつく */
+:root{color-scheme:dark;--bg:#120f14;--panel:#1d1820;--line:#3a3040;--ink:#efe6da;--dim:#b3a69a;--honey:#e9b44c;--ember:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+p,li,td,dd,summary{word-break:auto-phrase}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+h1,h2{font-family:"Zen Old Mincho",serif;font-weight:700;line-height:1.25;margin:0 0 8px;word-break:auto-phrase}
+h1{font-size:clamp(28px,6vw,44px)}h2{font-size:24px}
+.nb{display:inline-block}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px;color:var(--dim);font-size:15px}
+.bar b{color:var(--honey);font-weight:500}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dog{width:100%;max-width:440px;display:block;margin:0 auto}
+.head{cursor:pointer}.head:focus{outline:none}.head:focus-visible .skull{stroke:var(--honey);stroke-width:4}
+.head .skull,.still .skull{fill:#2b2230;stroke:#55465c;stroke-width:2;transition:fill .2s}
+.head.on .skull{fill:#3a2c3f}.eye{fill:#5a4a5f}.head.on .eye{fill:var(--ember)}
+.hname{fill:var(--honey);font-size:30px;font-family:"Noto Sans JP",sans-serif}
+.rule{font-size:14px;color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:6px}
+.rule b{color:var(--honey);font-weight:500}
+.say{font-family:"Zen Old Mincho",serif;font-size:19px;margin:2px 0 0}
+.ticket{background:#2a2015;border:1px solid #6b5324;border-radius:12px;padding:12px 14px;color:#f6e7c8;margin-top:12px}
+.trow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #4a3a1c;padding:10px 0;color:inherit;font:inherit;min-height:44px;cursor:pointer;border-radius:0}
+.trow:first-of-type{border-top:0}
+.trow:hover{border-color:#4a3a1c}
+.trow:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
+.lab{color:#c9a86a;font-size:14px;margin-right:10px}.val{font-weight:500;font-size:17px}
+.hc{display:block;font-size:14px;color:var(--honey);margin-top:2px}
+.hc.off{color:#c2ad86}
+.decide{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.dogs .dog{max-width:230px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#2a2330;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--honey)}button:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
+button.main{background:var(--honey);color:#1d1408;border-color:var(--honey);font-weight:500}
+button.warn{background:var(--ember);color:#200a04;border-color:var(--ember);font-weight:500}
+button[disabled]{opacity:.5;cursor:default}
+.decide button[disabled]{opacity:1;background:transparent;border:1px dashed #6b5a70;color:#8a7f8f}
+.need{flex-basis:100%;margin:2px 0 0;color:var(--honey);font-size:15px}
+.lost{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:#3a1a14;color:#ffb39e;font-weight:500}
+.head:not(.on) .skull{stroke:#9a7a3a;stroke-dasharray:6 4}
+.dogcap{text-align:center;font-size:13px;color:var(--dim);margin:-4px 0 8px}
+.react{margin-top:12px;padding:12px 14px;border-radius:12px;background:#17131a;border:1px solid var(--line)}
+.react .say{font-size:17px}
+.why{margin:8px 0 0;color:var(--honey)}
+.real{margin:8px 0 0;font-size:14px;color:var(--dim);border-left:3px solid var(--honey);padding-left:10px}
+.hint{color:var(--dim);font-size:14px}
+.memo{font-family:"Zen Old Mincho",serif;background:#241c14;border:1px solid #6b5324;border-radius:12px;padding:14px 16px;color:#f6e7c8;margin:10px 0}
+.memo p{margin:6px 0}
+.note{margin-top:14px;padding:10px 14px;border-radius:12px;background:#17131a;border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.note summary{color:var(--honey);cursor:pointer;min-height:28px}
+.note b{color:var(--ink);font-weight:500}
+.note p{margin:6px 0}
+.note .nl{display:block;color:var(--honey);font-weight:500}
+.route{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:12px 0}
+.route span{border:1px solid var(--honey);color:var(--honey);border-radius:20px;padding:3px 12px;font-size:14px}
+.route i{font-style:normal;color:var(--dim);padding-left:14px}
+svg.fig{display:block;width:100%;max-width:460px;margin:14px auto}
+svg .st{fill:#efe6da;font-size:15px;font-family:"Noto Sans JP",sans-serif;font-weight:500}
+svg .ss{fill:#b3a69a;font-size:14px;font-family:"Noto Sans JP",sans-serif}
+svg .sl{fill:#e9b44c;font-size:14px;font-family:"Noto Sans JP",sans-serif}
+textarea{width:100%;min-height:100px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0d0b0f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea:focus{outline:2px solid var(--honey)}
+.schema{display:grid;gap:8px;margin:10px 0}
+.schema code{background:#0d0b0f;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.6}
+.form{margin:4px 0 8px;font-size:14px;color:var(--dim)}.form span{display:block;color:var(--honey)}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+th{color:var(--honey);font-weight:500}
+table.map td,table.map th{white-space:normal}
+table.map td:first-child{white-space:nowrap;color:var(--honey)}
+table.judge td:nth-child(2){white-space:nowrap}
+.err{color:#ff8a73;font-size:14px;margin-top:8px}
+.nudge{margin-top:10px;color:var(--honey)}
+.big{font-size:18px}
+.epi{font-family:"Zen Old Mincho",serif;font-size:16px;color:var(--dim);text-align:center;letter-spacing:.08em;margin:18px 0 22px}
+details{margin-top:12px}
+ul{padding-left:1.2em}
+.kbd{display:none;font-size:13px;color:var(--dim);margin:10px 0 0}
+.sql-ph{display:none}
+@media (hover:hover) and (pointer:fine){.kbd{display:block}}
+@media (min-width:720px){
+  body{font-size:17px}
+  .wrap{max-width:1120px}
+  #app > svg.fig{float:right;clear:right;width:46%;max-width:460px;margin:4px 0 16px 28px}
+  #app > svg.dog{float:right;width:38%;max-width:380px;margin:4px 0 16px 28px}
+  #app h2,#app .btns{clear:both}
+  .memo,.note,.panel,.react{overflow:hidden}
+  .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+  .stage-l{position:sticky;top:16px}
+  .stage .dogs .dog{max-width:420px}
+  .sqlgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .sql-r{position:sticky;top:16px}
+  .sqlgrid textarea{min-height:140px}
+  .sql-ph{display:block;border:1px dashed var(--line);border-radius:10px;padding:24px 14px;text-align:center}
+  .sql-r:has(#out:not(:empty)) .sql-ph,.sql-r:has(#err:not(:empty)) .sql-ph{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.head.on .eye{animation:glow 1.4s ease-in-out infinite alternate}@keyframes glow{from{opacity:.6}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><span><span id="loc">ハデスの宮殿の門</span>　<b id="clock">いまの冥界時刻 21:00</b></span><span id="score"></span></div>
+  <div id="app"><h1>冥界の門番</h1><p>読み込み中…</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script>
+{
+const app = document.getElementById('app');
+const scoreEl = document.getElementById('score');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wrapEl = document.querySelector('.wrap');
+let keys = {};
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target;
+  if (t.closest && t.closest('textarea,input,select')) return;
+  const k = e.key.toLowerCase();
+  if ((k === 'enter' || k === ' ') && t.closest && t.closest('button,[role=button],summary,a')) return;
+  let f = keys[k];
+  if (!f && k === 'enter') {
+    const b = ['go', 'next', 'tnext', 'fwd'].map(id => document.getElementById(id)).find(b => b && !b.disabled);
+    if (b) f = () => b.click();
+  }
+  if (f) { e.preventDefault(); f(); }
+});
+
+const heads = [
+  {key:'name', who:'ラス', pos:'左', lab:'名前', tip:'几帳面。名乗りを覚えている'},
+  {key:'exp', who:'ネム', pos:'中', lab:'食べごろ（期限）', tip:'眠たがり。時計を見ている'},
+  {key:'dest', who:'ハニ', pos:'右', lab:'行き先', tip:'菓子好き。この門の行き先を知っている'}
+];
+
+const visitors = [
+  {time:'21:00', claim:'プシュケ', say:'わたしはプシュケ。生きた身ですが、女王ペルセポネさまのお使いで、お届け物をいただきに参りました。',
+   t:{name:'プシュケ', dest:'ハデスの宮殿', exp:'翌 06:10'}, valid:true,
+   pass:'「ありがとう、番犬さん。用が済んだら、女王さまのお許しをいただいて宮殿を出ます」プシュケは静かに門をくぐった。',
+   deny:'プシュケは困った顔で菓子を見つめ、とぼとぼと引き返していった。宮殿の奥で、誰かがため息をついた気がする。',
+   ok:'ハニ「名前も食べごろも行き先も合ってた。いいお客さんだったね」', ng:'ラス「…どこもおかしくなかったぞ？」',
+   real:'現実の仕組みでも、本人の、期限内の、この入口用の入場券なら、そのまま入れます。',
+   reason:'名前・食べごろ・行き先がすべて合っていた', report:'ペルセポネが、待っていたお使いが来ないと不機嫌だ。骨を1本減らす。'},
+  {time:'22:30', claim:'ミロン', say:'漁師のミロンだ。朝のうちに菓子をもらったんだが、川辺で一日じゅう居眠りしちまってな。通してくれ。',
+   t:{name:'ミロン', dest:'ハデスの宮殿', exp:'18:40'}, valid:false,
+   pass:'ミロンは「助かった」と言って、そそくさと門をくぐった。手の中の菓子は、ずいぶん乾いていた。',
+   deny:'「ちぇっ、カロンのとこで札をもらい直して、ヘルメスに焼き直してもらうか」ミロンは肩をすくめて戻っていった。',
+   ok:'ネム「食べごろは18:40まで。いまは22:30だったもんね」', ng:'ネム「…あれ、食べごろ、過ぎてなかった？」',
+   real:'現実の仕組みでも、期限の切れた入場券では入れません。もう一度発行してもらう必要があります。',
+   reason:'食べごろ（18:40）を過ぎていた', report:'食べごろを過ぎた菓子で宮殿に入った者がいる。骨を1本減らす。'},
+  {time:'翌 00:10', claim:'アガテ', say:'機織りのアガテです。この菓子で入れると聞きました。',
+   t:{name:'アガテ', dest:'エリュシオン', exp:'翌 06:30'}, valid:false,
+   pass:'アガテは宮殿の廊下で迷子になり、夜中じゅう機織りの音を探して歩き回った。',
+   deny:'「まあ、門を間違えたのね」アガテは道を引き返し、花の野原のほうへ歩いていった。',
+   ok:'ハニ「エリュシオン行きの菓子だったからね」', ng:'ハニ「あの菓子、エリュシオン行きだったよ…」',
+   real:'入場券には、どこの入口用かが書かれています。別の入口用の券は使えません。',
+   reason:'行き先がエリュシオンだった', report:'エリュシオン行きの亡者が、宮殿の廊下をうろついていた。骨を1本減らす。'},
+  {time:'翌 02:00', claim:'テオ', say:'テオだ。宮殿に呼ばれている。さっさと通してくれ。',
+   t:{name:'イオン', dest:'ハデスの宮殿', exp:'翌 04:05'}, valid:false,
+   pass:'テオは宮殿へ入っていった。しばらくして、門の外から「わしの菓子がない！」という声が聞こえた気がする。',
+   deny:'テオは舌打ちして菓子を引っ込めた。菓子には、たしかに「イオン」と書いてあった。',
+   ok:'ラス「菓子の名前はイオン。名乗りはテオ。他人の菓子だ」', ng:'ラス「待て、菓子の名前はイオンだったぞ」',
+   real:'他人の入場券を持ってきても、本人でなければ入れません。',
+   reason:'菓子の名前（イオン）と名乗り（テオ）が違った', report:'他人の菓子で宮殿に入った者がいる。骨を1本減らす。'},
+  {time:'翌 03:40', claim:'カリオス', say:'……カリオスだ。早く通せ。',
+   t:{name:'カリオス', dest:'ハデスの宮殿', exp:'翌 13:20'}, valid:true, odd:true,
+   pass:'カリオスは一度も振り返らず、宮殿の奥へ消えていった。',
+   deny:'カリオスは低く笑った。「好きにしろ」背を向けたとき、懐から札のようなものが一枚こぼれ落ちた。拾い上げる間もなく、カリオスは闇に溶けた。',
+   ok:'ラス「3つとも問題なし。命令どおりだ」', ng:'ラス「…3つとも、どこもおかしくなかったぞ？」',
+   reason:'3つとも問題なし', report:'命令に背くところのない者を追い返したそうだな。骨を1本減らす。'}
+];
+
+let st;
+function reset(){ st = {i:0, seen:{}, decided:null, bones:5, right:0, log:[], hist:[], hint:0, task:0, picked:false}; }
+function bar(){ scoreEl.textContent = `ごほうびの骨 ${st.bones}本`; }
+function place(loc, time){ wrapEl.classList.remove('wide'); keys = {}; document.getElementById('loc').textContent = loc; document.getElementById('clock').textContent = 'いまの冥界時刻 ' + time; }
+const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+
+function dogSvg(live){
+  const xs = [110, 260, 410];
+  return `<svg class="dog" viewBox="0 0 520 250" role="img" aria-label="三つ首の番犬ケルベロス。左がラス、中がネム、右がハニ">
+    <path d="M90 250 Q110 170 200 160 L320 160 Q410 170 430 250 Z" fill="#231c27" stroke="#55465c" stroke-width="2"/>
+    ${xs.map((x,k)=>{const y=k===1?0:25;const cls=live?`head${st.seen[heads[k].key]?' on':''}`:'still';return `<g class="${cls}"${live?` tabindex="0" role="button" data-h="${k}" aria-label="${heads[k].who}に確かめさせる"`:''}>
+      <path class="skull" d="M${x-46} ${70+y} L${x-34} ${22+y} L${x-14} ${52+y} L${x+14} ${52+y} L${x+34} ${22+y} L${x+46} ${70+y} L${x+40} ${130+y} Q${x} ${172+y} ${x-40} ${130+y} Z"/>
+      <circle class="eye" cx="${x-18}" cy="${92+y}" r="7"/><circle class="eye" cx="${x+18}" cy="${92+y}" r="7"/>
+      <path d="M${x-12} ${140+y} Q${x} ${150+y} ${x+12} ${140+y}" fill="none" stroke="#55465c" stroke-width="3"/>
+      <text x="${x}" y="${196+y}" text-anchor="middle" class="hname">${heads[k].who}</text>
+    </g>`}).join('')}
+  </svg>`;
+}
+
+function mapSvg(){
+  const spot = (y, a, b, hi) => `<circle cx="40" cy="${y}" r="9" fill="${hi?'#e9b44c':'#2b2216'}" stroke="#e9b44c" stroke-width="2"/>
+    <text x="62" y="${y-2}" class="st">${a}</text><text x="62" y="${y+18}" class="ss">${b}</text>`;
+  return `<svg class="fig" viewBox="0 0 360 400" role="img" aria-label="冥界の地図。上から入口の岸、アケロン川、王の岸。王の岸にはヘルメスの館、宮殿の門と詰所（あなたの持ち場）、宮殿がある">
+    <rect x="0" y="0" width="360" height="70" rx="8" fill="#2a2330"/>
+    <text x="16" y="30" class="st">入口の岸（冥界の入口）</text><text x="16" y="52" class="ss">死者の魂が最初に下りてくる岸辺</text>
+    <rect x="0" y="76" width="360" height="62" fill="#1c2a36"/>
+    <path d="M10 96 q15 -8 30 0 t30 0 t30 0 t30 0 M190 120 q15 -8 30 0 t30 0 t30 0 t30 0" fill="none" stroke="#3f6a86" stroke-width="2"/>
+    <path d="M150 104 L196 104 L189 113 L157 113 Z" fill="#6b5324"/>
+    <text x="16" y="128" class="ss">アケロン川</text><text x="210" y="98" class="ss">カロンの舟</text>
+    <rect x="0" y="144" width="360" height="256" rx="8" fill="#2b2216"/>
+    <text x="16" y="172" class="st">王の岸（ハデスが治める国）</text>
+    <path d="M40 214 L40 362" stroke="#6b5324" stroke-width="3" stroke-dasharray="4 5"/>
+    ${spot(214, 'ヘルメスの館', '乗船札を見せて、菓子を焼いてもらう')}
+    ${spot(286, '宮殿の門と詰所', 'あなた（ケルベロス）はここ', true)}
+    ${spot(358, '宮殿', '王ハデスと女王ペルセポネの住まい')}
+  </svg>`;
+}
+
+function flowSvg(){
+  const box = (y, a, b, c) => `<rect x="196" y="${y}" width="158" height="80" rx="10" fill="#2a2330" stroke="${c}" stroke-width="1.5"/>
+    <text x="275" y="${y+32}" text-anchor="middle" class="st">${a}</text><text x="275" y="${y+56}" text-anchor="middle" class="ss">${b}</text>`;
+  const arr = (y, dir, label, ly) => `<line x1="${dir>0?86:190}" y1="${y}" x2="${dir>0?188:88}" y2="${y}" stroke="#b3a69a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="137" y="${ly}" text-anchor="middle" class="sl">${label}</text>`;
+  return `<svg class="fig" viewBox="0 0 360 470" role="img" aria-label="Kerberosの流れ。①ASで本人確認をしてTGT（乗船札）を受け取り、②TGTをTGSに見せてサービスチケット（菓子）を受け取り、③チケットをサービスに渡して入る">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b3a69a" stroke-width="1.5"/></marker></defs>
+    <rect x="192" y="16" width="166" height="252" rx="12" fill="none" stroke="#6b5324" stroke-dasharray="5 4"/>
+    <text x="274" y="256" text-anchor="middle" class="sl">KDC（1台の2つの役目）</text>
+    <rect x="4" y="30" width="78" height="350" rx="10" fill="#1d1820" stroke="#55465c" stroke-width="1.5"/>
+    <text x="43" y="186" text-anchor="middle" class="st">利用者</text><text x="43" y="208" text-anchor="middle" class="st">の機械</text>
+    <text x="43" y="232" text-anchor="middle" class="ss">（亡者）</text>
+    ${box(30, 'AS（カロン）', '本人確認', '#e9b44c')}
+    ${box(150, 'TGS（ヘルメス）', 'チケット発行', '#e9b44c')}
+    ${box(300, 'サービス', '門番＝あなた', '#ff6a3d')}
+    ${arr(58, 1, '① 本人確認', 50)}${arr(88, -1, 'TGT＝乗船札', 106)}
+    ${arr(178, 1, '② TGT', 170)}${arr(208, -1, 'チケット＝菓子', 226)}
+    ${arr(328, 1, '③ チケット', 320)}${arr(358, -1, '入れる', 376)}
+    <text x="180" y="410" text-anchor="middle" class="sl">①：パスワードそのものは送らない</text>
+    <text x="180" y="432" text-anchor="middle" class="ss">パスワードから作った鍵で、本人だと証明する</text>
+    <text x="180" y="456" text-anchor="middle" class="ss">②③：券に時刻の証明を添えて見せる</text>
+  </svg>`;
+}
+
+function fakeSvg(ann){
+  const b = (x, y, t, c, dash) => `<rect x="${x}" y="${y}" width="160" height="44" rx="10" fill="#2a2330" stroke="${c}" stroke-width="1.5"${dash?' stroke-dasharray="5 4"':''}/>
+    <text x="${x+80}" y="${y+28}" text-anchor="middle" class="st">${t}</text>`;
+  const d = (x, y) => `<line x1="${x+80}" y1="${y+46}" x2="${x+80}" y2="${y+66}" stroke="#b3a69a" stroke-width="1.5" marker-end="url(#ah3)"/>`;
+  const L = 8, R = 192, ys = [40, 110, 180, 250, 320];
+  const left = ['カロンの舟', ann ? '乗船札（10時間）' : '乗船札', 'ヘルメス', '蜂蜜菓子', '宮殿の門'];
+  const right = ['盗まれた印章', ann ? '偽の乗船札（10年）' : '偽の乗船札', 'ヘルメス', '本物の菓子', '宮殿の門'];
+  return `<svg class="fig" viewBox="0 0 360 ${ann ? 450 : 400}" role="img" aria-label="本来の道と偽の札の道の比較。本来はカロンの舟で硬貨を払って乗船札をもらうが、偽の札の道ではカロンを通らず、盗まれた印章で偽の乗船札を作る。そこから先は同じで、ヘルメスは本物の菓子を焼き、門を通れてしまう">
+    <defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#b3a69a" stroke-width="1.5"/></marker></defs>
+    <text x="${L+80}" y="24" text-anchor="middle" class="sl">本来の道</text><text x="${R+80}" y="24" text-anchor="middle" class="sl">偽の札の道</text>
+    ${ys.map((y,k)=>b(L, y, left[k], k===0?'#e9b44c':'#55465c')).join('')}
+    ${ys.slice(0,4).map(y=>d(L, y)).join('')}
+    ${ys.map((y,k)=>b(R, y, right[k], k<2?'#ff6a3d':'#55465c', k===1)).join('')}
+    ${ys.slice(0,4).map(y=>d(R, y)).join('')}
+    <text x="${L+80}" y="384" text-anchor="middle" class="ss">硬貨を払って乗る</text>
+    <text x="${R+80}" y="384" text-anchor="middle" class="ss">カロンを通らない</text>
+    ${ann ? `<text x="${L+80}" y="410" text-anchor="middle" class="sl">乗船台帳（4768）</text><text x="${L+80}" y="432" text-anchor="middle" class="ss">に記録が残る</text>
+    <text x="${R+80}" y="410" text-anchor="middle" class="sl">乗船台帳（4768）</text><text x="${R+80}" y="432" text-anchor="middle" class="ss">に記録がない</text>` : ''}
+  </svg>`;
+}
+
+function renderJudge(){
+  const v = visitors[st.i];
+  bar(); place('ハデスの宮殿の門', v.time); wrapEl.classList.add('wide');
+  const cmp = {
+    name: `ラス：<span class="nb">菓子「${esc(v.t.name)}」</span>／<span class="nb">名乗り「${esc(v.claim)}」</span>`,
+    exp: `ネム：<span class="nb">菓子「${esc(v.t.exp)}まで」</span>／<span class="nb">いま「${esc(v.time)}」</span>`,
+    dest: `ハニ：<span class="nb">菓子「${esc(v.t.dest)}」</span>／<span class="nb">門「ハデスの宮殿」</span>`
+  };
+  const vals = {name:v.t.name, exp:v.t.exp + 'まで', dest:v.t.dest};
+  const first = st.i === 0;
+  const rows = heads.map((h,k) => `<button class="trow" data-h="${k}"${st.decided ? ' disabled' : ''}>
+      <span class="lab">${h.lab}</span><span class="val">${esc(vals[h.key])}</span>
+      ${st.seen[h.key] ? `<span class="hc">${cmp[h.key]}</span>` : `<span class="hc off">${first ? `${h.pos}の首（${h.who}）か、この行をタップして確かめる` : 'タップすると、比べる手がかりが出る'}</span>`}
+    </button>`).join('');
+  const all = !first || heads.every(h => st.seen[h.key]);
+  let tail;
+  if (st.decided) {
+    const right = (st.decided === 'pass') === v.valid;
+    tail = `<div class="react" id="react">${right ? '' : `<p class="lost">骨が1本減った（残り${st.bones}本）</p>`}<p class="say">${esc(st.decided === 'pass' ? v.pass : v.deny)}</p>
+      <p class="why">${esc(right ? v.ok : v.ng)}</p>
+      ${v.real ? `<p class="real">${esc(!right && st.decided === 'pass' ? 'ここでは通してしまったが、' + v.real : v.real)}</p>` : ''}
+      <div class="btns"><button class="main" id="next">${st.i === visitors.length - 1 ? '夜明けを待つ' : '次の者を呼ぶ'}</button></div></div>`;
+  } else {
+    tail = `<div class="decide"><button class="main" id="pass"${all ? '' : ' disabled'}>通す</button><button id="deny"${all ? '' : ' disabled'}>追い返す</button>
+      ${all ? '' : '<p class="need">3つの欄をすべて確かめると、判断できます（最初の1人だけ）</p>'}</div>`;
+  }
+  app.innerHTML = `<div class="stage"><div class="stage-l"><div class="rule"><b>命令</b>　宮殿行き・食べごろ（期限）内・名乗りと同じ名前の菓子だけ通す<br><span class="hint">時刻の「翌」は、日付が変わったあとのこと</span></div>
+    <div class="dogs">${dogSvg(true)}</div>
+    <p class="dogcap">首をタップすると、その首が手がかりを出します</p></div>
+    <div class="stage-r"><div class="panel"><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）</div><p class="say">「${esc(v.say)}」</p></div>
+    <div class="ticket"><div class="hint" style="color:#c9a86a">差し出された蜂蜜菓子</div>${rows}</div>
+    ${tail}
+    <p class="kbd">キー操作：1・2・3＝首に確かめさせる　P＝通す　D＝追い返す　Enter＝次へ</p></div></div>`;
+  const check = k => { if (st.decided) return; st.seen[heads[k].key] = true; renderJudge(); };
+  app.querySelectorAll('.head').forEach(g => {
+    g.addEventListener('click', () => check(+g.dataset.h));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); check(+g.dataset.h); } });
+  });
+  app.querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => check(+b.dataset.h)));
+  on('pass', () => decide('pass'));
+  on('deny', () => decide('deny'));
+  keys = {'1': () => check(0), '2': () => check(1), '3': () => check(2),
+    p: () => document.getElementById('pass')?.click(), d: () => document.getElementById('deny')?.click()};
+  on('next', () => {
+    if (st.i === visitors.length - 1) { renderReport(); return; }
+    st.i++; st.seen = {}; st.decided = null; renderJudge(); window.scrollTo(0, 0);
+  });
+}
+
+function decide(d){
+  const v = visitors[st.i];
+  st.decided = d;
+  const right = (d === 'pass') === v.valid;
+  if (right) st.right++;
+  else { st.bones--; st.log.push(v.report); }
+  st.hist.push({v, d, right});
+  renderJudge();
+  const r = document.getElementById('react');
+  if (r) r.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function judgedTable(withReal){
+  const realOf = {プシュケ:'正しいサービスチケット', ミロン:'期限切れのチケット', アガテ:'別のサービス宛てのチケット', テオ:'他人のチケット（本人確認に失敗）', カリオス:'正しいチケットに見えた（理由はこのあとわかる）'};
+  return `<div class="scroll"><table class="map judge"><thead><tr><th>来た者</th><th>判断</th><th>${withReal ? '現実では' : '理由'}</th></tr></thead><tbody>
+    ${st.hist.map(h => `<tr><td>${esc(h.v.claim)}</td><td>${h.d === 'pass' ? '通した' : '追い返した'}${h.right ? '' : '<br>（しくじり）'}</td><td>${esc(withReal ? realOf[h.v.claim] : h.v.reason)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function renderReport(){
+  bar(); place('門番の詰所', '翌 05:00');
+  const lines = st.log.length ? st.log : ['今夜の門番ぶりに文句はない。骨はそのまま。'];
+  const teoIn = st.hist.some(h => h.v.claim === 'テオ' && h.d === 'pass');
+  app.innerHTML = `<h2><span class="nb">夜の仕事の結果、</span><span class="nb">ハデスからの書きつけ</span></h2>
+    <div class="memo"><p>首たちの話を聞いた。</p>${lines.map(l => `<p>・${esc(l)}</p>`).join('')}
+      <p>・テオという亡者は、本来タルタロス行きの身だ。イオンの菓子を盗んで宮殿へ${teoIn ? '入り込んだ' : '入ろうとした'}らしい。</p>
+      <p style="margin-top:12px">いまのほうびの骨は${st.bones}本だ。夜明けまで、詰所で休んでおけ。　――ハデス</p></div>
+    <h2 style="margin-top:22px">今夜のあなたの判断</h2>
+    ${judgedTable(false)}
+    <div class="btns"><button class="main" id="go">詰所でひと休みする</button></div>`;
+  on('go', renderLesson); window.scrollTo(0, 0);
+}
+
+function renderLesson(){
+  bar(); place('門番の詰所', '翌 05:10');
+  const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  app.innerHTML = `<h2><span class="nb">詰所で</span><span class="nb">ひと休み</span></h2>
+    <div class="memo"><p>ハニ「ねえ、ぼくらの門番の仕事って、人間の世界にも似たものがあるんだって？」</p>
+      <p>ラス「ああ。<b>Kerberos（ケルベロス）認証</b>という仕組みだ。名前もおれたちから取ったらしい」</p></div>
+    <h2 style="margin-top:22px">このお話の元ネタ　その1</h2>
+    <p>Kerberosは、会社のネットワークなどで使われている本人確認の仕組みです。最初に一度ログインすれば、あとはパスワードを入れ直さずに、社内のいろいろなサーバーに入れます。このゲームでは、あなた（ケルベロス）は仕組みの中の「サービス」、つまり券を確かめて通す側の役です。</p>
+    ${flowSvg()}
+    <div class="scroll"><table class="map"><thead><tr><th>冥界</th><th>現実のKerberos</th></tr></thead><tbody>
+      ${row('硬貨', '<b>パスワード</b>を知っていることの証明。現実ではパスワードそのものは送らず、パスワードから作った鍵で証明する')}
+      ${row('カロン', '<b>AS</b>（Authentication Service：認証サービス）。本人かどうかを確かめる')}
+      ${row('乗船札', '<b>TGT</b>（Ticket Granting Ticket）。チケットを発行してもらうための券。期限はふつう10時間ほど')}
+      ${row('ヘルメス', '<b>TGS</b>（Ticket Granting Service：チケット発行サービス）。TGTを見せると、行き先専用のチケットを出す')}
+      ${row('蜂蜜菓子', '<b>サービスチケット</b>。名前・行き先・期限が入った、特定のサービス用の券')}
+      ${row('ケルベロス', '<b>サービス</b>（Webサーバーなど）。届いたチケットを確かめて通す')}
+      ${row('ハデス', 'ドメイン（社内ネットワーク）の<b>管理者</b>')}
+    </tbody></table></div>
+    <h2 style="margin-top:22px">三つの首の確認は、現実では</h2>
+    <div class="scroll"><table class="map"><thead><tr><th>首の確認</th><th>現実のKerberos</th></tr></thead><tbody>
+      ${row('名前（ラス）', 'チケットと一緒に届く<b>認証子</b>で、持ち主本人かを確かめる。他人のチケットだけでは、認証子を正しく作れない')}
+      ${row('食べごろ（ネム）', 'チケットの<b>有効期限</b>。ふつう10時間ほどで切れる。TGTの期限より後にはならない')}
+      ${row('行き先（ハニ）', '<b>SPN</b>（サービスの登録名）。チケットはそのサービスの鍵で封をされていて、宛先が違うと開けることもできない。ゲームでは、わかりやすいように門番が菓子の文字を読めることにしている')}
+    </tbody></table></div>
+    <h2 style="margin-top:22px">今夜の判断を、現実の言葉で</h2>
+    ${judgedTable(true)}
+    <details class="note"><summary>もっと詳しく（読まなくても先に進めます）</summary>
+      <p>・カロンとヘルメス（ASとTGS）は、現実では<b>KDC</b>（鍵配布センター）という1台のサーバーの中の2つの役目です。Windowsではドメインコントローラーが担います。</p>
+      <p>・ハデスの印章にあたる鍵（krbtgtの鍵）は、現実ではKDCの中にあります。ASが乗船札（TGT）を作るときも、TGSが乗船札を確かめるときも、この鍵を使います。ゲームでは、わかりやすいように宮殿の奥に置いています。</p>
+      <p>・SPNの例：HTTP/web01.example.local。</p>
+      <p>・認証子には時刻が入っていて、サーバーの時計と5分以上ずれていると失敗します。期限の確認とは別の確認です。</p>
+    </details>
+    <div class="btns"><button class="main" id="go">夜明けまで休む</button></div>`;
+  on('go', renderAlarm); window.scrollTo(0, 0);
+}
+
+function renderAlarm(){
+  bar(); place('門番の詰所', '翌 05:30');
+  app.innerHTML = `<h2><span class="nb">夜明け前、</span><span class="nb">緊急の命令</span></h2>
+    <p class="big">うとうとしかけたそのとき、詰所の扉が激しく叩かれた。ハデスからの、急ぎの書きつけだ。</p>
+    <div class="memo"><p>宮殿の奥にある、印章の部屋の扉が開いていた。</p>
+      <p>門番を代わらせるから、おまえも今すぐ印章の部屋へ来い。　――ハデス</p></div>
+    <div class="btns"><button class="warn" id="go">宮殿の奥へ走る</button></div>`;
+  on('go', renderSeal); window.scrollTo(0, 0);
+}
+
+function renderSeal(){
+  bar(); place('印章の部屋', '翌 05:40');
+  app.innerHTML = `<h2><span class="nb">印章の部屋は</span><span class="nb">空っぽだった</span></h2>
+    <p>宮殿の奥の部屋に駆け込むと、ハデスが腕を組んで待っていた。</p>
+    <div class="memo">
+      <p>ハデス「印章が盗まれた。乗船札には、わしの印章が押してある。本来は、カロンの舟に渡し賃を払った者だけがもらえる札だ」</p>
+      <p>「だが印章さえあれば、舟に乗らずとも札は作れる。期限も好きに書ける。そしてヘルメスは、札の印章が本物なら、ふだんと同じ菓子を焼く。門の首たちには、見分けがつかん」</p>
+    </div>
+    ${fakeSvg(false)}
+    <div class="memo">
+      <p>ハデス「ケルベロス、おまえに命じる。この机に、カロンの<b>乗船台帳</b>とヘルメスの<b>焼き帳</b>を運ばせておいた」</p>
+      <p>「偽の札を使った者は、菓子は頼んでいるのに、舟に乗った記録がないはずだ。誰なのかは、まだわからん。二つの帳面を突き合わせて、そやつを見つけ出せ。ここからは門番ではなく、帳面を調べる役目だ」</p>
+    </div>
+    <div class="btns"><button class="main" id="go">帳面を開く</button></div>`;
+  on('go', () => { st.task = 0; st.hint = 0; st.picked = false; renderSql(); }); window.scrollTo(0, 0);
+}
+
+let db = null;
+function buildDb(){
+  if (db) db.close();
+  db = new SQL.Database();
+  db.run(`CREATE TABLE charon(name TEXT, boarded TEXT);
+    INSERT INTO charon VALUES ('ミロン','08:40'),('イオン','18:05'),('プシュケ','20:10'),('アガテ','20:30'),('テオ','翌 01:20');
+    CREATE TABLE hermes(name TEXT, requested TEXT, dest TEXT);
+    INSERT INTO hermes VALUES ('ミロン','08:55','ハデスの宮殿'),('イオン','18:20','ハデスの宮殿'),('プシュケ','20:25','ハデスの宮殿'),
+      ('アガテ','20:40','エリュシオン'),('テオ','翌 01:30','タルタロス'),('カリオス','翌 03:20','ハデスの宮殿'),('シシュポス','翌 03:25','地上');`);
+}
+
+const PALACE = ['ミロン', 'イオン', 'プシュケ', 'カリオス'];
+const strip = q => q.replace(/--[^\n]*/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ');
+const tasks = [
+  {who:'ラス', ask:'まずは焼き帳（hermes）から、行き先（dest）が「ハデスの宮殿」の行だけを表示しよう。今日じゅうに宮殿行きの菓子を頼んだ者たちだ。',
+   form:"WHERE 列名 = '値' … 条件に合う行だけを取り出す（文字は半角の ' で囲む）",
+   start:"SELECT * FROM hermes WHERE dest = '＿＿＿';",
+   hints:["ラス「WHERE dest = 'ハデスの宮殿' と書けば、行き先が宮殿の行だけになる」",
+          "ハニ「SELECT * FROM hermes WHERE dest = '＿＿＿'; の＿＿＿を埋めて！」"],
+   check:(q, r) => r && r.values.length === 4 && q.includes('hermes') && q.includes('where') && q.includes('dest') && PALACE.every(n => r.values.some(v => v.includes(n))),
+   nudge:(q, r) => !q.includes('hermes') ? 'ラス「菓子を頼んだ記録は、焼き帳（hermes）のほうだ」'
+     : q.includes('___') ? 'ラス「＿＿＿のところを、行き先の名前に書き換えるんだ」'
+     : !r ? 'ネム「何も出てこないね。行き先の書き方（ハデスの宮殿）を確かめて」'
+     : 'ハニ「宮殿行きの行だけになるように、WHERE で絞り込もう」',
+   done:'宮殿行きの菓子を頼んだのは、<b>ミロン、イオン、プシュケ、カリオス</b>の4人。<br>ネム「この4人が舟に乗っていれば、問題ないんだよね」'},
+  {who:'ネム', ask:'次は乗船台帳（charon）の中身を全部表示して、さっきの4人と見比べよう。',
+   form:'SELECT * FROM 表の名前 … 表の中身をすべて表示する',
+   start:'SELECT * FROM ＿＿＿;',
+   prev:true,
+   hints:['ネム「表の名前のところに charon と書くだけ…すぴー」',
+          'ハニ「SELECT * FROM charon; だよ」'],
+   check:(q, r) => r && r.values.length === 5 && q.includes('charon') && !q.includes('where'),
+   nudge:(q, r) => !q.includes('charon') ? 'ネム「乗船台帳は charon だよ」' : 'ラス「絞り込まずに、全部表示するんだ」',
+   pick:true},
+  {who:'ハニ', ask:'宮殿行き以外にも、舟に乗らずに菓子を手に入れた者がいるかもしれない。焼き帳（hermes）の名前のうち、乗船台帳（charon）に載っていない名前を、まとめて表示しよう。名前や文字（\'…\'）は書かずに、二つの帳面を突き合わせること。',
+   form:'WHERE 列名 NOT IN (SELECT …) … カッコの中の一覧に含まれない行だけを取り出す',
+   start:'SELECT name FROM hermes WHERE name NOT IN (SELECT name FROM ＿＿＿);',
+   hints:['ネム「NOT IN（…）は『カッコの中に含まれない』という意味。＿＿＿には、舟に乗った者の名前が書いてある帳面の名前を入れるんだ…すぴー」',
+          'ハニ「＿＿＿は charon だよ！」'],
+   check:(q, r) => {
+     const names = r ? r.values.map(v => v.join('|')).sort().join(',') : '';
+     return names === 'カリオス,シシュポス' && q.includes('charon') && q.includes('hermes') && !/'[^']*'/.test(q) && /(not\s+in|join|except|not\s+exists)/.test(q);
+   },
+   nudge:(q, r) => /'[^']*'/.test(q) ? 'ラス「名前や文字（\'…\'）は書かずに、二つの帳面を突き合わせるんだ」'
+     : !(q.includes('charon') && q.includes('hermes')) ? 'ハニ「焼き帳（hermes）と乗船台帳（charon）の、両方を使うんだよ」'
+     : r && r.values.length > 2 ? 'ラス「まだ舟に乗った者が混ざってる。乗船台帳にいる名前を除こう」'
+     : 'ネム「うーん、表示するのは名前だけでいいよ」',
+   done:'名前が2つ並んだ。<b>カリオス</b>と……<b>シシュポス</b>。<br>ラス「シシュポス？ あいつはタルタロスで、永遠に岩を押し続けているはずだ」<br>ネム「行き先…『地上』って書いてある」'}
+];
+
+function renderSql(){
+  bar(); place('印章の部屋の机', '翌 05:50'); wrapEl.classList.add('wide');
+  const tk = tasks[st.task];
+  app.innerHTML = `<h2>帳面を調べる　${st.task + 1} / ${tasks.length}</h2>
+    <div class="panel sqlgrid"><div class="sql-l">
+      <p class="big">${tk.who}「${esc(tk.ask)}」</p>
+      ${tk.prev ? `<p class="form"><span>さっきの結果（宮殿行きの菓子を頼んだ者）</span>${PALACE.join('、')}</p>` : ''}
+      <p class="form"><span>使う呪文（SQL）のかたち</span>${esc(tk.form)}</p>
+      <details class="note"${st.task === 0 ? ' open' : ''}><summary>帳面の欄（列）を見る</summary>
+        <div class="schema">
+          <code>charon（カロンの乗船台帳）<br>name（名前）, boarded（舟に乗った時刻）</code>
+          <code>hermes（ヘルメスの焼き帳）<br>name（名前）, requested（菓子を頼んだ時刻）, dest（行き先）</code>
+        </div>
+      </details>
+      <div class="btns"><button data-q="SELECT * FROM charon;">乗船台帳をめくる</button><button data-q="SELECT * FROM hermes;">焼き帳をめくる</button></div>
+      <p class="hint" style="margin-top:14px">帳面に唱える呪文（SQL。SELECT文だけ）</p>
+      <textarea id="q" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL">${esc(tk.start)}</textarea>
+      <div class="btns"><button class="main" id="run">唱える</button><button id="reset">元に戻す</button><button id="hintb">首たちに相談する（残り${tk.hints.length - st.hint}回）</button></div>
+      <div id="hintbox"></div>
+      <p class="kbd">Ctrl＋Enter（Macは⌘＋Enter）でも唱えられます</p></div>
+      <div class="sql-r"><p class="hint sql-ph">唱えた結果は、ここに表示されます</p>
+      <div id="err" class="err"></div>
+      <div id="out"></div>
+      <div id="solved"></div></div>
+    </div>`;
+  const q = document.getElementById('q');
+  app.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => show(b.dataset.q, false)));
+  on('run', () => show(q.value, true));
+  on('reset', () => { q.value = tk.start; document.getElementById('err').textContent = ''; });
+  q.addEventListener('input', () => { document.getElementById('err').textContent = ''; });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); show(q.value, true); } });
+  const hb = document.getElementById('hintb');
+  hb.addEventListener('click', () => {
+    if (st.hint < tk.hints.length) st.hint++;
+    document.getElementById('hintbox').innerHTML = tk.hints.slice(0, st.hint).map(h => `<p class="hint">${esc(h)}</p>`).join('');
+    const left = tk.hints.length - st.hint;
+    hb.textContent = left ? `首たちに相談する（残り${left}回）` : '相談はここまで';
+    hb.disabled = !left;
+  });
+  window.scrollTo(0, 0);
+}
+
+function nextBtn(){
+  const last = st.task === tasks.length - 1;
+  return `<div class="btns"><button class="main" id="tnext">${last ? '結論を出す' : '次を調べる'}</button></div>`;
+}
+function bindNext(){
+  const last = st.task === tasks.length - 1;
+  on('tnext', () => { if (last) renderEnd(); else { st.task++; st.hint = 0; renderSql(); } });
+}
+
+function solved(){
+  const tk = tasks[st.task];
+  document.getElementById('run').disabled = true;
+  const box = document.getElementById('solved');
+  if (tk.pick) {
+    box.innerHTML = `<div class="react"><p class="say">ネム「宮殿行きの菓子を頼んだのに、乗船台帳にいないのは誰？」</p>
+      <div class="btns">${[...PALACE].sort(() => Math.random() - 0.5).map(n => `<button class="pick" data-n="${n}">${n}</button>`).join('')}</div><p class="nudge" id="pickmsg"></p><div id="picked"></div></div>`;
+    box.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.n === 'カリオス') {
+        box.querySelectorAll('.pick').forEach(x => x.disabled = true);
+        document.getElementById('pickmsg').textContent = '';
+        document.getElementById('picked').innerHTML = `<p class="say">あなたが見つけたのは<b>カリオス</b>。乗船台帳に、カリオスの名前はどこにもない。<br>ラス「舟に乗らずに、乗船札を手に入れたのかもしれない。盗まれた印章で作った、偽の札を使った疑いがある」</p>${nextBtn()}`;
+        bindNext();
+      } else {
+        document.getElementById('pickmsg').textContent = `ラス「${b.dataset.n}は、乗船台帳にちゃんといるぞ。もう一度見比べよう」`;
+      }
+    }));
+  } else {
+    box.innerHTML = `<div class="react"><p class="say">${tk.done}</p>${nextBtn()}</div>`;
+    bindNext();
+  }
+  box.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function half(s){
+  return s.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/　/g, ' ');
+}
+
+function jaErr(m){
+  let x;
+  if (/no such table: _+/.test(m)) return '＿＿＿のところを、表の名前（charon か hermes）に書き換えてね';
+  if ((x = m.match(/no such table: (\S+)/))) return `「${x[1]}」という帳面は見当たらない。表の名前（charon か hermes）を確かめて`;
+  if ((x = m.match(/no such column: (\S+)/))) return `「${x[1]}」という欄は見当たらない。列の名前を確かめて`;
+  if (/unrecognized token/.test(m)) return '読めない文字がある。引用符は半角の \' で囲んでね';
+  if (/incomplete input|syntax error/.test(m)) return '呪文の書き方がどこか崩れている。カッコや引用符の閉じ忘れがないか確かめて';
+  return m;
+}
+
+function show(src, judge){
+  const err = document.getElementById('err'), out = document.getElementById('out');
+  err.textContent = ''; out.innerHTML = '';
+  const raw = src.trim();
+  const q = half(raw);
+  if (!q) { err.textContent = '呪文が空っぽだ。'; return; }
+  const body = q.replace(/;\s*$/, '');
+  if (!/^\s*(select|with)\b/i.test(body) || body.includes(';')) { err.textContent = '帳面を書き換える呪文は、ここでは効かない。読むための SELECT を1つだけ。'; return; }
+  let res;
+  try { buildDb(); res = db.exec(body); }
+  catch (e) { err.textContent = '呪文がもつれた：' + jaErr(e.message); err.scrollIntoView({block:'nearest'}); return; }
+  const r = res.length ? res[0] : null;
+  const fixed = q !== raw ? '<p class="hint">全角の記号を半角に直して唱えました。</p>' : '';
+  out.innerHTML = fixed + (r ? `<p class="hint scrollnote" hidden>表は横にスクロールできます →</p><div class="scroll"><table><thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${r.values.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    : '<p class="big">該当なし（0件）：帳面に記録がない</p>');
+  const sc = out.querySelector('.scroll');
+  if (sc && sc.scrollWidth > sc.clientWidth + 2) out.querySelector('.scrollnote').hidden = false;
+  if (judge) {
+    const tk = tasks[st.task], low = strip(q).toLowerCase();
+    if (tk.check(low, r)) solved();
+    else out.insertAdjacentHTML('beforeend', `<p class="nudge">${esc(tk.nudge(low, r))}</p>`);
+  }
+  if (!document.getElementById('solved').innerHTML) out.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function renderEnd(){
+  bar(); place('印章の部屋', '翌 06:00');
+  const k = st.hist.find(h => h.v.odd);
+  const denied = k && k.d === 'deny';
+  const onlyK = denied && st.right === visitors.length - 1;
+  const perfect = st.right === visitors.length;
+  const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  app.innerHTML = `<h2><span class="nb">舟に乗らずに</span><span class="nb">菓子を手に入れた者たち</span></h2>
+    <p>${denied ? '門の前に、カリオスが追い返されたときに落としていった札が残っていた。' : '宮殿の奥の廊下に、カリオスが落としていった札が見つかった。'}乗船札だ。押されているのは、たしかにハデスの印章。期限の欄には<b>「10年後まで」</b>と書かれていた。</p>
+    <div class="memo"><p>ハデス「乗船札の期限は、ふつう10時間ほど。印章で作った札なら、期限も好きに書ける。だがヘルメスは、菓子の食べごろをいつもどおり10時間ほどにしか焼かん。だから門では、ふつうの菓子にしか見えなかったのだ」</p></div>
+    <p>${denied ? 'あなたはカリオスを追い返した。菓子には命令に背くところが何もなかったので、命令の上ではしくじりとして骨が1本減った。だが、あなたの勘は当たっていたのだ。門の確認だけでは見抜けない相手を、あなたは疑うことができた。' : '首たちも、あなたも、カリオスを見抜けなかった。菓子そのものは本物で、門で見抜く手がかりは、はじめからなかったのだ。'}</p>
+    <p class="big">そして、焼き帳にはもう一つの名前があった。タルタロスで永遠に岩を押し続けているはずの<b>シシュポス</b>。行き先は、本来ありえないはずの「地上」。</p>
+    <p>ハデス「シシュポス…あやつは昔、わしらを欺いて地上へ逃げたことがある男だ」</p>
+    <p class="hint">体験版はここまで。本編では、シシュポスとカリオスの企みと、消えた印章の行方を追います。</p>
+    <h2 style="margin-top:22px">このお話の元ネタ　その2</h2>
+    <p>その1の続きです。今回の事件は、現実にある「ゴールデンチケット」という攻撃が元になっています。後半のあなたは、門番（サービス）ではなく、記録を調べる<b>監視の担当</b>の役でした。</p>
+    ${fakeSvg(true)}
+    <div class="scroll"><table class="map"><thead><tr><th>冥界</th><th>現実のKerberos</th></tr></thead><tbody>
+      ${row('ハデスの印章', '<b>krbtgtアカウントの鍵</b>。TGT（乗船札）の暗号化と署名に使う、いちばん大事な鍵')}
+      ${row('偽の乗船札', '盗んだ鍵で作った偽のTGT。<b>ゴールデンチケット</b>と呼ばれる')}
+      ${row('乗船台帳', 'Windowsのイベント <b>4768</b>：TGTが要求された記録。ドメインコントローラーのセキュリティログに残る')}
+      ${row('焼き帳', 'Windowsのイベント <b>4769</b>：サービスチケットが要求された記録。同じくセキュリティログに残る')}
+    </tbody></table></div>
+    <ul>
+      <li>この鍵があれば、パスワードを知らなくても、誰のTGTでも好きな期限で作れます。どこにでも入れる万能の券という意味で「ゴールデンチケット」と呼ばれます</li>
+      <li>偽のTGTを見せても、TGSは本物のサービスチケットを出します。チケットの期限もいつもどおり10時間ほどなので、門（サービス）では見抜けません</li>
+      <li>見つける手がかりの一つが、今回の突き合わせです。4768がないのに4769だけある利用者を探します。ほかの理由で記録がずれることもあるので、あくまで手がかりの一つです</li>
+      <li>対策の一つは、krbtgtアカウントのパスワードを、間隔を空けて2回変えることです（1回目のあと、チケットの有効期限が過ぎるのを待つ）。古い鍵で作った偽のTGTが使えなくなります</li>
+    </ul>
+    <p>ハデスから届いたほうびの骨は<b>${st.bones}本</b>。${perfect ? 'ハニ「5人とも、命令どおりに見分けられたね！ カリオスの偽の札だけは、門ではどうしようもなかったけど」' : onlyK ? 'ハニ「骨は1本減ったけど、カリオスを疑ったのは正しかったね」' : 'ハニ「見分けをしくじった分、骨が減っちゃった…次の夜は取り返そう」'}</p>
+    <div class="btns"><button class="main" id="again">もう一晩、門に立つ</button></div>`;
+  on('again', () => start(true)); window.scrollTo(0, 0);
+}
+
+const prologue = [
+  {title:'冥界の門番', dog:true, body:`<p class="epi">古き神々の時代、<span class="nb">死はまだひとつの旅であった。</span></p>
+    <p class="big">死者の魂は、地の底にある<b>冥界</b>へ下りていく。</p>
+    <p>下りてすぐの場所は、冥界の入口にあたる<b class="nb">入口の岸</b>だ。目の前を<b>アケロン川</b>が流れていて、ここはまだ王の国の外側にすぎない。舟で川を渡った先の<b class="nb">王の岸</b>から先が、冥界の王ハデスが治める国だ。</p>
+    <p>あなたは三つ首の番犬<b>ケルベロス</b>。長いあいだ冥界の番をしてきたが、今夜はじめて、王の岸にある宮殿の門を任された。<b>あなたが立つのは、<span class="nb">王の岸の側だ。</span></b></p>
+    ${mapSvg()}
+    <details class="note"><summary>神話メモ（ひらくと読めます）</summary>
+      <p>ケルベロスは、<b>古代ギリシャ神話</b>に出てくる冥界の番犬です。紀元前700年ごろの詩人ヘシオドスが書いた『神統記』にも登場する、とても古い怪物です。ハデス、カロン、ヘルメスも同じギリシャ神話の登場人物です。</p>
+    </details>`},
+  {title:'亡者がたどる道', body:`<p>入口の岸に着いた亡者が、王の岸の宮殿の門の前に立つまでには、決まった道がある。</p>
+    <div class="route" aria-label="亡者がたどる道"><span>① カロンの舟（硬貨を1枚払う）</span><i>↓</i><span>② 乗船札をもらう</span><i>↓</i><span>③ ヘルメスの館で札を見せる</span><i>↓</i><span>④ 蜂蜜菓子を焼いてもらう</span><i>↓</i><span>⑤ 宮殿の門で菓子を差し出す</span></div>
+    <p>渡し守<b>カロン</b>は、硬貨を受け取って舟で王の岸へ渡す。降りるときに、王の印章が押された<b>乗船札</b>を手渡す。「この者は正しく川を渡った」という証で、使える<b>期限</b>も書かれている。期限はふつう10時間ほどで、切れたらカロンのもとでもらい直す。カロンは、舟に乗せた者を一人残らず<b>乗船台帳</b>に書き留めている。</p>
+    <p>札に押す<b>印章</b>は、ハデスの宮殿の奥の部屋に大切にしまわれている。この印章がなければ、本物の乗船札は作れない。</p>
+    <p>魂の案内人<b>ヘルメス</b>は、乗船札の印章を確かめると、行き先に合わせて<b>蜂蜜菓子</b>を焼く。菓子には名前と行き先と<b>食べごろ（期限）</b>を書き入れ、焼くたびに<b>焼き帳</b>に記す。食べごろは、いつも10時間ほどだ。ただし、乗船札の期限より後にはならない。菓子なのは、それがケルベロスの好物だからだ。</p>
+    <p>行き先は3つある。王の<b>宮殿</b>、善き魂が憩う花の野<b>エリュシオン</b>、罪を犯した者が罰を受ける奈落<b>タルタロス</b>。冥界の外、生きた者の世界である地上へ通じる道は、閉ざされている。</p>
+    <details class="note"><summary>神話メモ（ひらくと読めます）</summary>
+      <p>神話でも、渡し守カロンは死者から渡し賃の硬貨を受け取ります。古代ギリシャでは、死者の口に硬貨を1枚含ませて葬る習わしがありました。渡し賃を持たない魂は舟に乗れず、入口の岸を長いあいださまようと考えられていました。ヘルメスは、死者の魂を冥界へ導く案内人です。</p>
+      <p>蜂蜜菓子は、ケルベロスをなだめる品として神話に出てきます。王女プシュケは冥界へ向かうとき、蜂蜜菓子をケルベロスに与えて門を通り抜けました。英雄アエネアスを案内した巫女も、眠り薬を混ぜた蜂蜜菓子を投げ与えて、その隙に通っています。</p>
+      <p>乗船札と、ヘルメスが菓子を焼いて持たせるという決まりは、このゲームの設定です。</p>
+    </details>
+    <p>宮殿には、王ハデスと、その妃で冥界の女王の<b>ペルセポネ</b>が住んでいる。近ごろ、地上へ戻ろうと企む亡者がいるという噂が流れている。冥界から抜け出した者は、これまでにもいた。</p>`},
+  {title:'王の命令と三つの首', dog:true, body:`<div class="memo"><p>今夜の門番はおまえだ、ケルベロス。</p>
+    <p>ここは宮殿の門だ。宮殿行きでない菓子、食べごろを過ぎた菓子、名乗りと違う名の菓子を持つ者は通すな。</p>
+    <p>うまく務めれば、夜明けにほうびとして骨を5本やる。通してはならぬ者を通したり、通すべき者を追い返したりするたびに、1本ずつ減らす。　――ハデス</p></div>
+    <p>菓子は自分の目でも読めるが、三つの首がそれぞれ、比べるための手がかりを教えてくれる。</p>
+    <ul><li><b>ラス</b>（左）：几帳面。相手の<b>名乗り</b>を覚えている。<br>「名乗りと札が違えば、すぐにわかる」</li><li><b>ネム</b>（中）：眠たがり。<b>いまの時刻</b>を教えてくれる。<br>「ぼくは時計を見てるよ。…起きていればね」</li><li><b>ハニ</b>（右）：菓子好き。<b>この門の行き先</b>を知っている。<br>「行き先なら任せて。ねえ、菓子をひとかけもらえないかな」</li></ul>
+    <div class="note">このゲームは、会社のネットワークなどで使われている本人確認の仕組みがもとになっています。蜂蜜菓子は、現実の「入場券（チケット）」にあたります。</div>`}
+];
+
+function renderPrologue(){
+  const p = prologue[st.page];
+  const last = st.page === prologue.length - 1;
+  place('ハデスの宮殿の門', '21:00'); scoreEl.textContent = '';
+  app.innerHTML = `${st.page === 0 ? `<h1>${p.title}</h1>` : `<h2>${p.title}</h2>`}
+    ${p.dog ? dogSvg(false) : ''}
+    ${p.body}
+    <div class="btns">
+      ${st.page > 0 ? '<button id="back">戻る</button>' : ''}
+      <button class="main" id="fwd">${last ? '門に立つ' : '次へ'}</button>
+      ${last ? '' : '<button id="skip">命令のページまで飛ばす</button>'}
+    </div>
+    <p class="hint">${st.page + 1} / ${prologue.length}</p>
+    <p class="kbd">→・Enter＝次へ　←＝戻る</p>`;
+  on('back', () => { st.page--; renderPrologue(); });
+  on('fwd', () => { if (last) renderJudge(); else { st.page++; renderPrologue(); } window.scrollTo(0, 0); });
+  on('skip', () => { st.page = prologue.length - 1; renderPrologue(); window.scrollTo(0, 0); });
+  keys.arrowright = () => document.getElementById('fwd').click();
+  if (st.page > 0) keys.arrowleft = () => document.getElementById('back').click();
+}
+
+function start(again){
+  reset();
+  if (again) { renderJudge(); window.scrollTo(0, 0); return; }
+  st.page = 0;
+  renderPrologue();
+}
+
+let SQL = null;
+if (typeof initSqlJs !== 'function') {
+  app.innerHTML = '<h1>冥界の門番</h1><p class="err">SQLの仕組み（sql.js）を読み込めませんでした。通信の良い場所で、ページを読み込み直してください。</p>';
+} else {
+  initSqlJs().then(S => { SQL = S; start(false); }).catch(e => {
+    app.innerHTML = '<h1>冥界の門番</h1><p class="err">SQLの仕組みを準備できませんでした：' + esc(e.message) + '</p>';
+  });
+}
+}
+</script>
+</body>
+</html>
