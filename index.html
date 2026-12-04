@@ -109,6 +109,51 @@ ul{padding-left:1.2em}
   .sql-r:has(#out:not(:empty)) .sql-ph,.sql-r:has(#err:not(:empty)) .sql-ph{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.head.on .eye{animation:glow 1.4s ease-in-out infinite alternate}@keyframes glow{from{opacity:.6}to{opacity:1}}}
+/* 仕上げ：夜の門の詰所。石のアーチの番犬、蜂蜜色の札、封蝋つきの書きつけ */
+body{background:radial-gradient(1100px 520px at 50% -8%,#2b1b2f 0%,rgba(43,27,47,0) 70%),radial-gradient(800px 420px at 100% 100%,rgba(255,106,61,.07),rgba(255,106,61,0) 70%),var(--bg);background-attachment:fixed;min-height:100vh}
+h1{font-size:clamp(36px,7vw,60px);color:#f6e7c8;letter-spacing:.02em}
+h2{font-size:clamp(22px,3vw,28px);color:#f6e7c8}
+.bar{background:linear-gradient(#221a26,#18131b);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:18px;align-items:center;font-size:14px}
+.bar #loc{font-family:"Zen Old Mincho",serif;color:var(--ink);font-size:16px;margin-right:8px}
+.bar b{display:inline-block;padding:1px 10px;border:1px solid #6b5324;border-radius:99px;background:#2a2015;font-variant-numeric:tabular-nums}
+#score{display:flex;align-items:center;gap:8px}
+.bones{display:inline-flex;gap:3px}
+.bones svg{width:26px;height:12px}
+.bones .b1{fill:#f1e4c8}
+.bones .b0{fill:#3a3040}
+.dogs{padding:26px 14px 0;border:1px solid #4a3a50;border-bottom:0;border-radius:50% 50% 0 0 / 34% 34% 0 0;background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(255,106,61,.2),rgba(255,106,61,0) 70%),linear-gradient(#211a26,#140f17);box-shadow:inset 0 0 0 6px #17111a,inset 0 0 0 7px #3a3040}
+.dogs::after{content:"";display:block;height:10px;margin:0 -14px;background:repeating-linear-gradient(90deg,#3a3040 0 46px,#2a2230 46px 48px)}
+.dogcap{margin:8px 0 10px}
+.head:hover .skull{stroke:var(--honey)}
+.rule{background:#18131b;margin-bottom:12px}
+.panel{background:linear-gradient(#221a26,#19141c);border-color:#43374a}
+.visitor{display:flex;gap:14px;align-items:flex-start}
+.visitor svg{flex:none;width:52px;height:60px}
+.ticket{position:relative;background:linear-gradient(135deg,#3a2a12,#271b0b 65%);border:1px solid #8a6a2a;border-radius:14px;padding:14px 22px 6px;box-shadow:inset 0 0 0 4px #271b0b,inset 0 0 0 5px rgba(233,180,76,.3)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg);border:1px solid #8a6a2a}
+.ticket::before{left:-10px}
+.ticket::after{right:-10px}
+.trow{border-top:1px dashed rgba(233,180,76,.3)}
+.trow:hover{border-color:rgba(233,180,76,.3);background:rgba(233,180,76,.05)}
+.val{font-family:"Zen Old Mincho",serif;font-size:19px;color:#ffe3a3}
+button.main{background:linear-gradient(#f3c766,#d99f32);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 #7a5418}
+button.main:hover{background:linear-gradient(#f7d27c,#e0a93c);border-color:#f7d27c}
+button.warn{background:linear-gradient(#ff8155,#e5532a);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #7a2a12}
+button:active{transform:translateY(1px)}
+.decide button{min-height:52px;padding:0 28px;font-size:17px}
+.decide #deny:not([disabled]){border-color:#8a4a36;color:#ffc9b5;background:#2a1a18}
+.react{border-left:3px solid var(--honey)}
+.memo{position:relative;background:linear-gradient(#2c2216,#221910);border-color:#7a5f2a;padding:16px 54px 16px 18px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.memo::after{content:"";position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#ff9a72,#b8361c 60%,#7d2010);box-shadow:0 0 0 3px rgba(184,54,28,.25)}
+.route span{background:#221a12}
+th{border-bottom:1px solid #6b5324}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.025)}
+textarea{background:#0b090d;border-color:#4a3a50;border-left:3px solid var(--honey)}
+@media (min-width:720px){
+  .route{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .route i{padding:0;font-size:0}
+  .route i::after{content:"→";font-size:15px;color:var(--dim)}
+}
 </style>
 </head>
 <body>
@@ -122,6 +167,8 @@ ul{padding-left:1.2em}
 const app = document.getElementById('app');
 const scoreEl = document.getElementById('score');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BOARD = 'https://claude.ai/artifact/CEZXveeVV5dD4bAjax5X7u';
+const ON_PAGES = /\.github\.io$/.test(location.hostname);
 const wrapEl = document.querySelector('.wrap');
 let keys = {};
 document.addEventListener('keydown', e => {
@@ -183,7 +230,14 @@ const visitors = [
 
 let st;
 function reset(){ st = {i:0, seen:{}, decided:null, bones:5, right:0, log:[], hist:[], hint:0, task:0, picked:false}; }
-function bar(){ scoreEl.textContent = `ごほうびの骨 ${st.bones}本`; }
+function bar(){
+  const bone = on => `<svg viewBox="0 0 28 12" class="${on ? 'b1' : 'b0'}"><circle cx="4" cy="3" r="3"/><circle cx="4" cy="9" r="3"/><circle cx="24" cy="3" r="3"/><circle cx="24" cy="9" r="3"/><rect x="4" y="3.5" width="20" height="5" rx="1"/></svg>`;
+  scoreEl.innerHTML = `ごほうびの骨 <span class="bones" role="img" aria-label="${st.bones}本">${[0,1,2,3,4].map(i => bone(i < st.bones)).join('')}</span>`;
+}
+function soulSvg(i){
+  const hue = [200, 35, 150, 270, 10][i] ?? 200;
+  return `<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 3C14 3 7 13 7 26v31h38V26C45 13 38 3 26 3z" fill="hsl(${hue} 16% 24%)" stroke="hsl(${hue} 20% 34%)"/><path d="M26 12c-7 0-11 6-11 13v8h22v-8c0-7-4-13-11-13z" fill="#0b080d"/><circle cx="21.5" cy="26" r="2.2" fill="hsl(${hue} 85% 70%)"/><circle cx="30.5" cy="26" r="2.2" fill="hsl(${hue} 85% 70%)"/></svg>`;
+}
 function place(loc, time){ wrapEl.classList.remove('wide'); keys = {}; document.getElementById('loc').textContent = loc; document.getElementById('clock').textContent = 'いまの冥界時刻 ' + time; }
 const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
 
@@ -293,7 +347,7 @@ function renderJudge(){
   app.innerHTML = `<div class="stage"><div class="stage-l"><div class="rule"><b>命令</b>　宮殿行き・食べごろ（期限）内・名乗りと同じ名前の菓子だけ通す<br><span class="hint">時刻の「翌」は、日付が変わったあとのこと</span></div>
     <div class="dogs">${dogSvg(true)}</div>
     <p class="dogcap">首をタップすると、その首が手がかりを出します</p></div>
-    <div class="stage-r"><div class="panel"><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）</div><p class="say">「${esc(v.say)}」</p></div>
+    <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(st.i)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）</div><p class="say">「${esc(v.say)}」</p></div></div></div>
     <div class="ticket"><div class="hint" style="color:#c9a86a">差し出された蜂蜜菓子</div>${rows}</div>
     ${tail}
     <p class="kbd">キー操作：1・2・3＝首に確かめさせる　P＝通す　D＝追い返す　Enter＝次へ</p></div></div>`;
@@ -605,7 +659,8 @@ function renderEnd(){
       <li>対策の一つは、krbtgtアカウントのパスワードを、間隔を空けて2回変えることです（1回目のあと、チケットの有効期限が過ぎるのを待つ）。古い鍵で作った偽のTGTが使えなくなります</li>
     </ul>
     <p>ハデスから届いたほうびの骨は<b>${st.bones}本</b>。${perfect ? 'ハニ「5人とも、命令どおりに見分けられたね！ カリオスの偽の札だけは、門ではどうしようもなかったけど」' : onlyK ? 'ハニ「骨は1本減ったけど、カリオスを疑ったのは正しかったね」' : 'ハニ「見分けをしくじった分、骨が減っちゃった…次の夜は取り返そう」'}</p>
-    <div class="btns"><button class="main" id="again">もう一晩、門に立つ</button></div>`;
+    <div class="btns"><button class="main" id="again">もう一晩、門に立つ</button></div>
+    ${ON_PAGES ? '' : `<p class="hint" style="margin-top:20px">企画：<a style="color:var(--honey)" href="${BOARD}" target="_blank" rel="noopener">ケルベロス認証ゲーム企画ボード</a></p>`}`;
   on('again', () => start(true)); window.scrollTo(0, 0);
 }
 
