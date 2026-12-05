@@ -1,0 +1,16 @@
+/* Shares the palette and type of the trial version (public/trial/index.html). */
+:root{color-scheme:dark;--bg:#120f14;--panel:#1d1820;--line:#3a3040;--ink:#efe6da;--dim:#b3a69a;--honey:#e9b44c;--ember:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% -10%,#2a1f33 0%,transparent 60%),radial-gradient(ellipse at 50% 120%,#3a1a12 0%,transparent 55%),var(--bg)}
+p{word-break:auto-phrase}
+.wrap{max-width:760px;margin:0 auto;padding:12vh max(5vw,16px) 48px;text-align:center}
+h1{font-family:"Zen Old Mincho",serif;font-weight:700;font-size:clamp(36px,8vw,64px);line-height:1.2;margin:0 0 6px;letter-spacing:.08em}
+.sub{color:var(--honey);margin:0 0 28px;letter-spacing:.2em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:0 auto 22px;max-width:560px;text-align:left}
+.panel p{margin:0 0 10px}.panel p:last-child{margin:0}
+.btn{display:inline-block;min-height:48px;padding:12px 28px;border-radius:999px;font:500 17px/1.4 "Noto Sans JP",sans-serif;text-decoration:none;
+  color:#1a1206;background:linear-gradient(180deg,#f3c968,var(--honey));box-shadow:0 0 0 1px #6b5324,0 6px 24px #e9b44c33}
+.btn:hover{filter:brightness(1.06)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.note{color:var(--dim);font-size:14px;margin-top:18px}

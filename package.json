@@ -1,0 +1,24 @@
+{
+  "name": "meikai-no-monban",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "tsx --test tests/*.test.ts",
+    "shots": "node tests/shots.mjs"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "@types/sql.js": "^1.16.1",
+    "playwright": "^1.56.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}
