@@ -14,6 +14,7 @@ npm run dev      # 開発サーバー
 npm test         # SQLまわりのテスト（node:test）
 npm run build    # 型チェックとビルド（dist/）
 npm run shots    # ビルド済みの画面をPCとスマホの幅で撮影（shots/）
+npm run walk     # 第1章を正解の手順で最後まで遊び、全画面を撮影（shots/ch1/）
 ```
 
 `npm run shots` の初回は `npx playwright install chromium` が必要。

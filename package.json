@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
-    "shots": "node tests/shots.mjs"
+    "shots": "node tests/shots.mjs",
+    "walk": "node tests/walk-ch1.mjs"
   },
   "dependencies": {
     "sql.js": "^1.17.0"
