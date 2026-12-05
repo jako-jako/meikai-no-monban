@@ -102,6 +102,14 @@ ul{padding-left:1.2em}
   .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
   .stage-l{position:sticky;top:16px}
   .stage .dogs .dog{max-width:420px}
+  .pro-hero{text-align:center;margin-bottom:6px}
+  .pro-hero h1{margin-bottom:0}
+  #app .pro-hero svg.dog{float:none;width:100%;max-width:340px;margin:8px auto 0}
+  .pro-hero .epi{margin:14px 0 8px}
+  .pro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;align-items:start}
+  .pro-grid .pro-t > :first-child{margin-top:0}
+  .pro-f{position:sticky;top:16px}
+  #app .pro-f svg.fig{float:none;width:100%;max-width:none;margin:0 0 16px}
   .sqlgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
   .sql-r{position:sticky;top:16px}
   .sqlgrid textarea{min-height:140px}
@@ -693,6 +701,36 @@ const prologue = [
     <div class="note">このゲームは、会社のネットワークなどで使われている本人確認の仕組みがもとになっています。蜂蜜菓子は、現実の「入場券（チケット）」にあたります。</div>`}
 ];
 
+// Groups a prologue page into a title block (title, dog, epigraph) and, when the page
+// has a figure, a text column beside a figure column. On narrow screens the wrappers
+// are plain blocks, so the page reads top to bottom as before.
+function layoutPrologue(){
+  const kids = [...app.children];
+  const btns = app.querySelector('.btns');
+  const body = kids.slice(0, kids.indexOf(btns));
+  const dog = body.find(el => el.matches('svg.dog'));
+  let rest = body.filter(el => !el.matches('h1,h2'));
+  if (dog) {
+    const heroEls = body.filter(el => el.matches('h1,h2,svg.dog,p.epi'));
+    const hero = document.createElement('div');
+    hero.className = 'pro-hero';
+    app.insertBefore(hero, body[0]);
+    heroEls.forEach(el => hero.appendChild(el));
+    rest = body.filter(el => !heroEls.includes(el));
+  }
+  const figs = rest.filter(el => el.matches('svg.fig'));
+  if (!figs.length) return;
+  const grid = document.createElement('div');
+  grid.className = 'pro-grid';
+  const text = document.createElement('div');
+  text.className = 'pro-t';
+  const side = document.createElement('div');
+  side.className = 'pro-f';
+  app.insertBefore(grid, btns);
+  rest.forEach(el => (figs.includes(el) ? side : text).appendChild(el));
+  grid.append(text, side);
+}
+
 function renderPrologue(){
   const p = prologue[st.page];
   const last = st.page === prologue.length - 1;
@@ -707,6 +745,7 @@ function renderPrologue(){
     </div>
     <p class="hint">${st.page + 1} / ${prologue.length}</p>
     <p class="kbd">→・Enter＝次へ　←＝戻る</p>`;
+  layoutPrologue();
   on('back', () => { st.page--; renderPrologue(); });
   on('fwd', () => { if (last) renderJudge(); else { st.page++; renderPrologue(); } window.scrollTo(0, 0); });
   on('skip', () => { st.page = prologue.length - 1; renderPrologue(); window.scrollTo(0, 0); });
