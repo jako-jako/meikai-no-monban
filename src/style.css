@@ -160,7 +160,9 @@ textarea{background:#0b090d;border-color:#4a3a50;border-left:3px solid var(--hon
 .chap button,.chap a{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 18px;border-radius:12px;text-decoration:none;font:inherit}
 .chap a{border:1px solid var(--line);background:#2a2330;color:var(--ink)}
 .chap a:hover{border-color:var(--honey)}.chap a:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
-.chap small{color:var(--dim);font-size:13px}
+.chap button,.chap a{flex-wrap:wrap;row-gap:2px}
+.chap span{white-space:nowrap}
+.chap small{color:var(--dim);font-size:13px;margin-left:auto;text-align:right}
 .choice{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
 .choice button[aria-pressed=true]{border-color:var(--honey);background:#3a2c1a;color:#ffe3a3}
 .is-title .bar{display:none}
