@@ -238,7 +238,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     const group = (id: string, opts: string[]) =>
       `<div class="choice" id="${id}">${opts.map(o => `<button aria-pressed="false" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
     app.innerHTML = `<h2>ハデスの問い</h2>
-      <div class="memo"><p>ハデス「帳面を調べたな。では答えよ、ケルベロス。誰が、どうやってイオンになりすました」</p></div>
+      <div class="memo talk"><p>ハデス「帳面を調べたな。では答えよ、ケルベロス。誰が、どうやってイオンになりすました」</p></div>
       <p class="big">${esc(quiz.who.ask)}</p>${group('who', quiz.who.options)}
       <p class="big">${esc(quiz.how.ask)}</p>${group('how', quiz.how.options)}
       <div class="btns"><button class="main" id="answer" disabled>答える</button></div>
@@ -273,7 +273,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     const kDenied = st.decisions[4] === 'deny';
     app.innerHTML = `<h2><span class="nb">テオの白状と、</span><span class="nb">岩の男</span></h2>
       <p>引き立てられてきたテオは、ふてくされた顔で床に座りこんだ。</p>
-      <div class="memo"><p>テオ「ああ、おれだよ。最初はイオンの菓子だけ渡されて、門で追い返された。戻ったら、今度は合言葉もよこされたんだ。証明は、そいつで書けばいいってな」</p>
+      <div class="memo talk"><p>テオ「ああ、おれだよ。最初はイオンの菓子だけ渡されて、門で追い返された。戻ったら、今度は合言葉もよこされたんだ。証明は、そいつで書けばいいってな」</p>
         <p>ハデス「誰にだ」</p>
         <p>テオ「岩の男さ。名前は知らねえ。タルタロスで、いつも低く笑ってるやつだ。うまくいったら、地上へ連れてってやるって」</p></div>
       <p>イオンが青ざめた。「合言葉は、菓子を焼いてもらったときに、わたしだけが教わるものです。誰にも話していません」</p>
