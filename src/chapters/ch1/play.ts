@@ -41,6 +41,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
       <h2 style="margin-top:22px">新しい決まり：時刻の証明</h2>
       <p>ヘルメスは菓子を焼くとき、その客にだけ<b>合言葉</b>をそっと教える。客は門へ来る直前に、名前と時刻を書いた<b>時刻の証明</b>を、この合言葉で封をして菓子に添える。</p>
       <p>菓子だけを盗んでも、合言葉を知らなければ証明は書けない。門では、三つの首が菓子と証明を見比べる。</p>
+      <p>門で確かめるのは、<b>入ってくる者だけ</b>だ。宮殿には、女王の庭へ抜ける裏口もある。出ていく者は、門を通るとはかぎらない。</p>
       <ul><li><b>ラス</b>：菓子の名前と、証明の名前が同じか</li>
         <li><b>ネム</b>：証明の時刻が<b>5分以内</b>か。前に<b>一度見た証明</b>ではないか（ネムは見た証明を覚えておく）。菓子の食べごろも見る</li>
         <li><b>ハニ</b>：行き先が宮殿か</li></ul>
@@ -85,7 +86,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     app.innerHTML = `<div class="stage"><div class="stage-l"><div class="rule"><b>命令</b>　${RULE}<br><span class="hint">時刻の「翌」は、日付が変わったあとのこと</span></div>
       <div class="dogs">${dogSvg(st.seen)}</div>
       <p class="dogcap">首をタップすると、その首が手がかりを出します</p></div>
-      <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(v.hue)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）　名乗り「${esc(v.claim)}」</div><p class="say">「${esc(v.say)}」</p></div></div></div>
+      <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(v.hue)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）　名乗り「${esc(v.claim)}」</div><p class="say">「${esc(v.say)}」</p>${v.aside ? `<p class="hint">ラス（小声で）「${esc(v.aside)}」</p>` : ''}</div></div></div>
       <div class="ticket"><div class="hint" style="color:#c9a86a">差し出された蜂蜜菓子と、時刻の証明</div>${rows}</div>
       ${tail}
       <p class="kbd">キー操作：1・2・3＝首に確かめさせる　P＝通す　D＝追い返す　Enter＝次へ</p></div></div>`;
@@ -292,6 +293,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
       ])}
       <ul>
         <li>チケットとセッション鍵がそろっていれば、認証子は正しく作れます。サービスには本人と見分けがつきません</li>
+        <li>同じ利用者が、別々の端末から続けてログオンしているのは怪しい手がかりです。ただ、本人が端末を替えただけのこともあるので、それだけでは決め手になりません（ラスの勘と同じです）</li>
         <li>見つける手がかりは記録です。チケットが発行された端末（4769）と、実際に使われた端末（4624）が食い違っていないかを突き合わせます。今回のJOINは、その考え方を冥界に置き換えたものです</li>
         <li>守りの例：端末のメモリーから資格情報を盗まれにくくする（Credential Guard）、管理者は専用の端末だけを使う</li>
       </ul>
