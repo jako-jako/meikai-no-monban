@@ -20,8 +20,8 @@ export interface Visitor {
   proof: { name: string; time: string } | null;
   /** 客が来たときの、ラスの小声のつぶやき（判断の決め手にはならない勘）。 */
   aside?: string;
-  /** それまでの判断で変わるせりふ（aside・ok・ng を上書きする）。 */
-  vary?: (decisions: Decision[]) => Partial<Pick<Visitor, 'aside' | 'ok' | 'ng'>>;
+  /** それまでの判断で変わる文（say・aside・pass・ok・ng を上書きする）。 */
+  vary?: (decisions: Decision[]) => Partial<Pick<Visitor, 'say' | 'aside' | 'pass' | 'ok' | 'ng'>>;
   /** 首が出す手がかり（名前・時刻・行き先）。 */
   hc: { name: string; time: string; dest: string };
   valid: boolean;
@@ -91,6 +91,10 @@ export const visitors: Visitor[] = [
 
   { time: '23:58', claim: 'カリオス', hue: 270, from: T_PIER,
     say: '忘れ物をした。もう一度通せ。',
+    vary: d => d[3] === 'deny' ? {
+      say: 'さっきは何が気に入らなかった？ 菓子も証明も、どこもおかしくないはずだ。もう一度よく見ろ。',
+      pass: 'カリオスは宮殿に入っていった。さっき突き返されたのと、同じ証明で。',
+    } : {},
     cake: { name: 'カリオス', exp: '翌 09:30', dest: PALACE }, proof: { name: 'カリオス', time: '23:54' },
     hc: { name: '菓子「カリオス」／証明「カリオス」／名乗り「カリオス」', time: '証明は23:54（いまから4分前）。でもこの証明、23:55に一度見た', dest: `菓子「${PALACE}」／門「${PALACE}」` },
     valid: false,

@@ -79,3 +79,10 @@ test('Ras asides follow who was let through', () => {
   assert.match(aside(5, ['deny', 'pass', 'deny', 'pass', 'deny']), /21:40に入って/);
   assert.doesNotMatch(aside(5, ['deny', 'deny', 'deny', 'pass', 'deny']), /入って/);
 });
+
+test('Kallios at 23:58 does not claim he got in, if he was turned away at 23:55', () => {
+  const k = (d: Decision[]) => ({ ...visitors[4], ...visitors[4].vary?.(d) });
+  assert.match(k(['pass', 'deny', 'deny', 'pass']).say, /忘れ物/);
+  assert.doesNotMatch(k(['pass', 'deny', 'deny', 'deny']).say, /忘れ物/);
+  assert.doesNotMatch(k(['pass', 'deny', 'deny', 'deny']).pass, /また/);
+});

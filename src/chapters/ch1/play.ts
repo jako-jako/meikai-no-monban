@@ -76,7 +76,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
       const right = (st.decided === 'pass') === v.valid;
       const lost = !right && !(v.neutral && st.decided === 'deny');
       tail = `<div class="react" id="react">${lost ? `<p class="lost">骨が1本減った（残り${st.bones}本）</p>` : ''}
-        <p class="say">${esc(st.decided === 'pass' ? v.pass : v.deny)}</p>
+        <p class="say">${esc(st.decided === 'pass' ? t.pass : v.deny)}</p>
         <p class="why">${esc(right ? t.ok : t.ng)}</p>
         <p class="real">${esc(v.real)}</p>
         <div class="btns"><button class="main" id="next">${st.i === visitors.length - 1 ? '夜明けを待つ' : '次の者を呼ぶ'}</button></div></div>`;
@@ -87,7 +87,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     app.innerHTML = `<div class="stage"><div class="stage-l"><div class="rule"><b>命令</b>　${RULE}<br><span class="hint">時刻の「翌」は、日付が変わったあとのこと</span></div>
       <div class="dogs">${dogSvg(st.seen)}</div>
       <p class="dogcap">首をタップすると、その首が手がかりを出します</p></div>
-      <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(v.hue)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）　名乗り「${esc(v.claim)}」</div><p class="say">「${esc(v.say)}」</p>${t.aside ? `<p class="hint">ラス（小声で）「${esc(t.aside)}」</p>` : ''}</div></div></div>
+      <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(v.hue)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）　名乗り「${esc(v.claim)}」</div><p class="say">「${esc(t.say)}」</p>${t.aside ? `<p class="hint">ラス（小声で）「${esc(t.aside)}」</p>` : ''}</div></div></div>
       <div class="ticket"><div class="hint" style="color:#c9a86a">差し出された蜂蜜菓子と、時刻の証明</div>${rows}</div>
       ${tail}
       <p class="kbd">キー操作：1・2・3＝首に確かめさせる　P＝通す　D＝追い返す　Enter＝次へ</p></div></div>`;
@@ -259,7 +259,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
         if (!st.quizMissed) { st.quizMissed = true; st.bones = Math.max(0, st.bones - 1); f.bones(st.bones); }
         box.innerHTML = `<div class="react"><p class="say">${esc(msg)}</p>${st.quizMissed ? `<p class="hint">骨が1本減った（残り${st.bones}本）。答え直せます。</p>` : ''}</div>`;
       } else {
-        box.innerHTML = `<div class="react"><p class="say">ハデス「そうだ。菓子だけでは門を抜けられぬと知って、合言葉まで手に入れて戻ってきたのだ」</p>
+        box.innerHTML = `<div class="react"><p class="say">ハデス「${st.decisions[1] === 'pass' ? 'そうだ。一度目は菓子だけで門を抜けたが、宮殿の奥で証明を求められて逃げ出した。それで合言葉まで手に入れて、戻ってきたのだ' : 'そうだ。菓子だけでは門を抜けられぬと知って、合言葉まで手に入れて戻ってきたのだ'}」</p>
           <div class="btns"><button class="main" id="go">テオを呼び出す</button></div></div>`;
         on('go', ending);
       }
@@ -274,7 +274,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     const kDenied = st.decisions[4] === 'deny';
     app.innerHTML = `<h2><span class="nb">テオの白状と、</span><span class="nb">岩の男</span></h2>
       <p>引き立てられてきたテオは、ふてくされた顔で床に座りこんだ。</p>
-      <div class="memo talk"><p>テオ「ああ、おれだよ。最初はイオンの菓子だけ渡されて、門で追い返された。戻ったら、今度は合言葉もよこされたんだ。証明は、そいつで書けばいいってな」</p>
+      <div class="memo talk"><p>テオ「ああ、おれだよ。最初はイオンの菓子だけ渡されて、${st.decisions[1] === 'pass' ? '門は通れた。けど宮殿の奥で証明を見せろと言われて、裏口から逃げた' : '門で追い返された'}。戻ったら、今度は合言葉もよこされたんだ。証明は、そいつで書けばいいってな」</p>
         <p>ハデス「誰にだ」</p>
         <p>テオ「岩の男さ。名前は知らねえ。タルタロスで、いつも低く笑ってるやつだ。うまくいったら、地上へ連れてってやるって」</p></div>
       <p>イオンが青ざめた。「合言葉は、菓子を焼いてもらったときに、わたしだけが教わるものです。誰にも話していません」</p>

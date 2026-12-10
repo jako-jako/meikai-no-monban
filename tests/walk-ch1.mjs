@@ -1,5 +1,7 @@
 // Plays chapter 1 from the title to the ending with the right answers, at PC and
-// phone widths, and screenshots every screen into shots/ch1/. Fails on page errors.
+// phone widths, and screenshots every screen into shots/ch1/. Then plays it once
+// more at PC width with every gate decision flipped, since later lines depend on
+// earlier decisions. Fails on page errors, or on a line that assumes the other path.
 // Usage: npm run build && npm run walk
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -8,7 +10,15 @@ import { chromium } from 'playwright';
 const PORT = 4175;
 const BASE = `http://localhost:${PORT}/meikai-no-monban/`;
 const ANSWERS = ['name', 'g.came_from', 'came_from'];
-const DECISIONS = ['p', 'd', 'd', 'p', 'd', 'p'];
+const RIGHT = ['p', 'd', 'd', 'p', 'd', 'p'];
+const FLIP = RIGHT.map(k => (k === 'p' ? 'd' : 'p'));
+// Text that must not appear on the flipped path: each assumes a decision it reverses.
+const FLIP_BANNED = ['21時に入った', '忘れ物', '門で追い返された', '菓子だけでは門を抜けられぬ'];
+const RUNS = [
+  { label: 'pc', viewport: { width: 1280, height: 800 }, decisions: RIGHT },
+  { label: 'phone', viewport: { width: 390, height: 844 }, decisions: RIGHT },
+  { label: 'flip', viewport: { width: 1280, height: 800 }, decisions: FLIP },
+];
 
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 let failed = false;
@@ -19,10 +29,12 @@ try {
   }
   mkdirSync('shots/ch1', { recursive: true });
   const browser = await chromium.launch();
-  for (const [label, viewport] of [['pc', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
+  for (const { label, viewport, decisions: DECISIONS } of RUNS) {
     const page = await browser.newPage({ viewport });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    const seen = [];
+    const read = async () => { seen.push(await page.innerText('body')); };
     let n = 0;
     const shot = async name => {
       await page.waitForTimeout(300);
@@ -34,9 +46,9 @@ try {
     await page.click('#go');
     for (let i = 0; i < DECISIONS.length; i++) {
       for (const k of ['1', '2', '3']) { await page.keyboard.press(k); await page.waitForTimeout(50); }
-      await shot(`visitor${i + 1}`);
+      await shot(`visitor${i + 1}`); await read();
       await page.keyboard.press(DECISIONS[i]);
-      await shot(`visitor${i + 1}-result`);
+      await shot(`visitor${i + 1}-result`); await read();
       await page.click('#next');
     }
     await shot('report');
@@ -54,12 +66,13 @@ try {
     await page.click('#who button[data-v="テオ"]');
     await page.click('#how button[data-v="菓子と合言葉の両方を手に入れた"]');
     await page.click('#answer');
-    await shot('quiz');
+    await shot('quiz'); await read();
     await page.click('#go');
-    await shot('ending');
+    await shot('ending'); await read();
     const bones = await page.getAttribute('.bones', 'aria-label');
-    console.log(`${label}: bones ${bones}, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
-    if (errors.length || bones !== '5本') failed = true;
+    const banned = DECISIONS === FLIP ? FLIP_BANNED.filter(w => seen.some(t => t.includes(w))) : [];
+    console.log(`${label}: bones ${bones}, errors: ${errors.length ? errors.join(' | ') : 'none'}${banned.length ? `, wrong-path lines: ${banned.join('、')}` : ''}`);
+    if (errors.length || banned.length || (DECISIONS === RIGHT && bones !== '5本')) failed = true;
     await page.close();
   }
   await browser.close();
