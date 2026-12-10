@@ -3,6 +3,14 @@
 
 import type { Result } from '../../sql.ts';
 
+export type Decision = 'pass' | 'deny';
+
+/** 今夜、門を通ったイオン（名乗りがイオンで、通した客）の最初の時刻。いなければ null。 */
+export function ionEntered(decisions: Decision[], before: number): string | null {
+  for (let i = 0; i < before; i++) if (visitors[i].claim === 'イオン' && decisions[i] === 'pass') return visitors[i].time;
+  return null;
+}
+
 export interface Visitor {
   time: string;
   claim: string;
@@ -12,6 +20,8 @@ export interface Visitor {
   proof: { name: string; time: string } | null;
   /** 客が来たときの、ラスの小声のつぶやき（判断の決め手にはならない勘）。 */
   aside?: string;
+  /** それまでの判断で変わるせりふ（aside・ok・ng を上書きする）。 */
+  vary?: (decisions: Decision[]) => Partial<Pick<Visitor, 'aside' | 'ok' | 'ng'>>;
   /** 首が出す手がかり（名前・時刻・行き先）。 */
   hc: { name: string; time: string; dest: string };
   valid: boolean;
@@ -47,6 +57,7 @@ export const visitors: Visitor[] = [
   { time: '21:40', claim: 'イオン', hue: 35, from: T_PIER,
     say: '……イオンだ。宮殿に用がある。早く通せ。',
     aside: 'イオン？ 21時に入ったばかりだ。出ていくのは見ていないが……',
+    vary: d => d[0] === 'deny' ? { aside: 'イオン？ さっき追い返した娘とは、声がまるで違うが……' } : {},
     cake: { name: 'イオン', exp: '翌 06:40', dest: PALACE }, proof: null,
     hc: { name: '菓子「イオン」／証明 なし', time: '証明 なし。食べごろは翌06:40まで', dest: `菓子「${PALACE}」／門「${PALACE}」` },
     valid: false,
@@ -92,6 +103,16 @@ export const visitors: Visitor[] = [
   { time: '翌 02:10', claim: 'イオン', hue: 200, from: T_PIER,
     say: 'イオンです。女王さまの用で、もう一度宮殿へ。',
     aside: 'またイオン？ 21時に入ってから、出ていくのは見ていない。……裏口から出たのかもしれないが',
+    vary: d => {
+      const t = ionEntered(d, 5);
+      if (t === '21:00') return {};
+      if (t) return { aside: `またイオン？ ${t}に入ってから、出ていくのは見ていない。……裏口から出たのかもしれないが` };
+      return {
+        aside: 'イオン？ 今夜イオンを名乗る者は、これで三人目だ。今度は証明もそろっているが……',
+        ok: 'ラス「名前も時刻も行き先も、合っていた。門で確かめられるのは、ここまでだ」',
+        ng: 'ハデスの声が、どこからか聞こえた。「疑うのはよい。だが門では、決め手がない。三つとも合っていたのだろう」',
+      };
+    },
     cake: { name: 'イオン', exp: '翌 06:40', dest: PALACE }, proof: { name: 'イオン', time: '02:09' },
     hc: { name: '菓子「イオン」／証明「イオン」／名乗り「イオン」', time: '証明は02:09（いまから1分前）。初めて見る証明。食べごろは翌06:40まで', dest: `菓子「${PALACE}」／門「${PALACE}」` },
     valid: true, neutral: true,

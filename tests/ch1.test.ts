@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { openLedger } from '../src/db.ts';
 import { prepare, strip, type Result } from '../src/sql.ts';
-import { tasks, setupSql, visitors, quizFeedback, quiz } from '../src/chapters/ch1/data.ts';
+import { tasks, setupSql, visitors, quizFeedback, quiz, type Decision } from '../src/chapters/ch1/data.ts';
 
 const require = createRequire(import.meta.url);
 const wasm = require.resolve('sql.js/dist/sql-wasm.wasm');
@@ -69,4 +69,13 @@ test('only one SELECT is accepted', () => {
   assert.equal(prepare("SELECT ';' AS x").ok, true);
   const p = prepare('ＳＥＬＥＣＴ　＊　ＦＲＯＭ　gate；');
   assert.ok(p.ok && p.fixed);
+});
+
+test('Ras asides follow who was let through', () => {
+  const aside = (i: number, d: Decision[]) => ({ ...visitors[i], ...visitors[i].vary?.(d) }).aside ?? '';
+  assert.match(aside(1, ['pass']), /21時に入った/);
+  assert.doesNotMatch(aside(1, ['deny']), /入った/);
+  assert.match(aside(5, ['pass', 'deny', 'deny', 'pass', 'deny']), /21時に入って/);
+  assert.match(aside(5, ['deny', 'pass', 'deny', 'pass', 'deny']), /21:40に入って/);
+  assert.doesNotMatch(aside(5, ['deny', 'deny', 'deny', 'pass', 'deny']), /入って/);
 });

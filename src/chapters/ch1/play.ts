@@ -58,6 +58,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     const v = visitors[st.i];
     f.place('ハデスの宮殿の門', v.time, true); f.bones(st.bones);
     const first = st.i === 0;
+    const t = { ...v, ...v.vary?.(st.decisions) };
     const vals: Record<string, string> = {
       name: `${v.cake.name}／${v.proof ? v.proof.name : '証明なし'}`,
       time: `${v.cake.exp}まで／${v.proof ? v.proof.time : '証明なし'}`,
@@ -76,7 +77,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
       const lost = !right && !(v.neutral && st.decided === 'deny');
       tail = `<div class="react" id="react">${lost ? `<p class="lost">骨が1本減った（残り${st.bones}本）</p>` : ''}
         <p class="say">${esc(st.decided === 'pass' ? v.pass : v.deny)}</p>
-        <p class="why">${esc(right ? v.ok : v.ng)}</p>
+        <p class="why">${esc(right ? t.ok : t.ng)}</p>
         <p class="real">${esc(v.real)}</p>
         <div class="btns"><button class="main" id="next">${st.i === visitors.length - 1 ? '夜明けを待つ' : '次の者を呼ぶ'}</button></div></div>`;
     } else {
@@ -86,7 +87,7 @@ export function playChapter1(f: Frame, onExit: () => void): void {
     app.innerHTML = `<div class="stage"><div class="stage-l"><div class="rule"><b>命令</b>　${RULE}<br><span class="hint">時刻の「翌」は、日付が変わったあとのこと</span></div>
       <div class="dogs">${dogSvg(st.seen)}</div>
       <p class="dogcap">首をタップすると、その首が手がかりを出します</p></div>
-      <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(v.hue)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）　名乗り「${esc(v.claim)}」</div><p class="say">「${esc(v.say)}」</p>${v.aside ? `<p class="hint">ラス（小声で）「${esc(v.aside)}」</p>` : ''}</div></div></div>
+      <div class="stage-r"><div class="panel"><div class="visitor">${soulSvg(v.hue)}<div><div class="hint">門を訪れた者（${st.i + 1}人目 / ${visitors.length}人）　名乗り「${esc(v.claim)}」</div><p class="say">「${esc(v.say)}」</p>${t.aside ? `<p class="hint">ラス（小声で）「${esc(t.aside)}」</p>` : ''}</div></div></div>
       <div class="ticket"><div class="hint" style="color:#c9a86a">差し出された蜂蜜菓子と、時刻の証明</div>${rows}</div>
       ${tail}
       <p class="kbd">キー操作：1・2・3＝首に確かめさせる　P＝通す　D＝追い返す　Enter＝次へ</p></div></div>`;
