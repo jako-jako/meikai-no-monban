@@ -26,9 +26,26 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Only the trial is public. The main game is built to check it, but not deployed.
+      # The site root sends visitors on to the trial.
+      - name: Collect the trial
+        run: |
+          mkdir -p site
+          cp -r dist/trial site/trial
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="ja">
+          <head>
+          <meta charset="utf-8">
+          <title>冥界の門番</title>
+          <meta http-equiv="refresh" content="0; url=trial/">
+          </head>
+          <body><p><a href="trial/">冥界の門番 体験版へ</a></p></body>
+          </html>
+          HTML
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build
